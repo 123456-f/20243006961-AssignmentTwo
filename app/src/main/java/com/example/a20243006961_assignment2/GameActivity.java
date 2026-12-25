@@ -2,6 +2,7 @@ package com.example.a20243006961_assignment2;
 
 import android.os.Bundle;
 
+import android.content.Intent;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -21,4 +22,11 @@ public class GameActivity extends AppCompatActivity {
             return insets;
         });
     }
+    public void onGameEnd(int finalScore) {
+        Intent intent = new Intent(this, PlayerActivity.class);
+        intent.putExtra("score", finalScore);
+        startActivity(intent);
+    }
 }
+
+
