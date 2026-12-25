@@ -2,6 +2,7 @@ package com.example.a20243006961_assignment2;
 
 import android.content.Context;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.CountDownTimer;
 import android.widget.TextView;
 import android.widget.ImageView;
@@ -31,7 +32,8 @@ public class GameLogic {
         gameActivity = activity;
         score = 0;
         random = new Random();
-        moleHandler = new Handler();
+        // 强制绑定主线程Looper，避免线程错误崩溃！关键修复！
+        moleHandler = new Handler(Looper.getMainLooper());
     }
 
     public void startGame() {
@@ -48,6 +50,7 @@ public class GameLogic {
                 long remain = millisUntilFinished / 1000;
                 timerText.setText("Timer: " + remain);
             }
+
             @Override
             public void onFinish() {
                 stopMoleLoop();
@@ -63,7 +66,11 @@ public class GameLogic {
             public void run() {
                 int randomIndex = random.nextInt(9);
                 showMole(randomIndex);
+
+                // 指定时间之后隐藏地鼠
                 moleHandler.postDelayed(() -> hideMole(randomIndex), MOLE_DISPLAY_TIME);
+
+                // 安排下一轮地鼠出现
                 moleHandler.postDelayed(this, MOLE_DISPLAY_TIME + 300);
             }
         };
@@ -71,8 +78,11 @@ public class GameLogic {
     }
 
     public void stopMoleLoop() {
+        // 清除全部回调，防止页面销毁后继续执行
         moleHandler.removeCallbacks(moleRunnable);
-        if (countDownTimer != null) countDownTimer.cancel();
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
     }
 
     public void showMole(int index) {
@@ -96,3 +106,4 @@ public class GameLogic {
         scoreText.setText("Score: " + score);
     }
 }
+
